@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Alarm Clock with Sound</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: #e0e0e0;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      margin-bottom: 30px;
+    }
+    .clock {
+      font-size: 60px;
+      margin-bottom: 30px;
+      letter-spacing: 3px;
+    }
+    label, select {
+      font-size: 20px;
+      margin: 10px;
+    }
+    select {
+      padding: 8px;
+      border-radius: 5px;
+      border: none;
+      background: #333;
+      color: white;
+    }
+    button {
+      padding: 12px 30px;
+      font-size: 22px;
+      background-color: #00b894;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 25px;
+    }
+    button:hover {
+      background-color: #019875;
+    }
+    #status {
+      margin-top: 25px;
+      font-size: 24px;
+      color: #55efc4;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⏰ Alarm Clock with Sound</h1>
+
+  <div class="clock" id="currentTime">--:--:--</div>
+
+  <div>
+    <label for="hours">Hour:</label>
+    <select id="hours"></select>
+
+    <label for="minutes">Minute:</label>
+    <select id="minutes"></select>
+
+    <label for="seconds">Second:</label>
+    <select id="seconds"></select>
+  </div>
+
+  <div>
+    <label for="sound">Alarm Sound:</label>
+    <select id="sound">
+      <option value="alarm1">Morning Melody</option>
+      <option value="alarm2">Soft Piano</option>
+      <option value="alarm3">Beep Beep</option>
+    </select>
+  </div>
+
+  <button id="setAlarmBtn">Set Alarm</button>
+
+  <div id="status"></div>
+
+  <audio id="alarmAudio" preload="auto"></audio>
+
+<script>
+  const hours = document.getElementById('hours');
+  const minutes = document.getElementById('minutes');
+  const seconds = document.getElementById('seconds');
+  const currentTimeDisplay = document.getElementById('currentTime');
+  const setAlarmBtn = document.getElementById('setAlarmBtn');
+  const alarmAudio = document.getElementById('alarmAudio');
+  const status = document.getElementById('status');
+  const soundSelect = document.getElementById('sound');
+
+  // Alarm sound URLs (free from Google Actions sounds)
+  const alarmSounds = {
+    alarm1: 'https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg',
+    alarm2: 'https://actions.google.com/sounds/v1/alarms/piano_chord.ogg',
+    alarm3: 'https://actions.google.com/sounds/v1/alarms/beep_short.ogg',
+  };
+
+  // Populate selects with options
+  for(let i = 0; i < 24; i++) {
+    const val = i.toString().padStart(2, '0');
+    hours.innerHTML += `<option value="${val}">${val}</option>`;
+  }
+  for(let i = 0; i < 60; i++) {
+    const val = i.toString().padStart(2, '0');
+    minutes.innerHTML += `<option value="${val}">${val}</option>`;
+    seconds.innerHTML += `<option value="${val}">${val}</option>`;
+  }
+
+  let alarmTime = null;
+  let alarmTriggered = false;
+
+  // Update live clock every second
+  setInterval(() => {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-GB'); // HH:MM:SS 24h format
+    currentTimeDisplay.textContent = timeString;
+
+    // Check if alarm should trigger
+    if(alarmTime === timeString && !alarmTriggered) {
+      alarmTriggered = true;
+      alarmAudio.play();
+      status.textContent = "⏰ Alarm ringing!";
+    }
+  }, 1000);
+
+  setAlarmBtn.addEventListener('click', () => {
+    const h = hours.value;
+    const m = minutes.value;
+    const s = seconds.value;
+    alarmTime = `${h}:${m}:${s}`;
+    alarmTriggered = false;
+    alarmAudio.src = alarmSounds[soundSelect.value];
+    status.textContent = `✅ Alarm set for ${alarmTime}`;
+  });
+</script>
+
+</body>
+</html>
